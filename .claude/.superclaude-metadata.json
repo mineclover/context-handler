@@ -1,0 +1,93 @@
+{
+  "commands": {
+    "auto_update": false,
+    "enabled": true,
+    "version": "4.1.1"
+  },
+  "components": {
+    "agents": {
+      "agents_count": 15,
+      "agents_list": [
+        "backend-architect.md",
+        "business-panel-experts.md",
+        "devops-architect.md",
+        "frontend-architect.md",
+        "learning-guide.md",
+        "performance-engineer.md",
+        "python-expert.md",
+        "quality-engineer.md",
+        "refactoring-expert.md",
+        "requirements-analyst.md",
+        "root-cause-analyst.md",
+        "security-engineer.md",
+        "socratic-mentor.md",
+        "system-architect.md",
+        "technical-writer.md"
+      ],
+      "category": "agents",
+      "installed_at": "2025-09-18T04:28:55.507369",
+      "version": "4.1.1"
+    },
+    "commands": {
+      "category": "commands",
+      "files_count": 24,
+      "installed_at": "2025-09-18T04:28:55.499887",
+      "version": "4.1.1"
+    },
+    "core": {
+      "category": "core",
+      "files_count": 5,
+      "installed_at": "2025-09-18T04:28:15.776687",
+      "version": "4.1.1"
+    },
+    "mcp": {
+      "category": "integration",
+      "installed_at": "2025-09-18T04:30:31.292682",
+      "servers_count": 6,
+      "version": "4.1.1"
+    },
+    "mcp_docs": {
+      "files_count": 4,
+      "installed": true,
+      "servers_documented": [
+        "sequential-thinking",
+        "context7",
+        "magic",
+        "playwright",
+        "serena"
+      ],
+      "version": "4.1.1"
+    },
+    "modes": {
+      "files_count": 6,
+      "installed": true,
+      "version": "4.1.1"
+    }
+  },
+  "framework": {
+    "components": [
+      "core"
+    ],
+    "description": "AI-enhanced development framework for Claude Code",
+    "installation_type": "global",
+    "name": "SuperClaude",
+    "version": "4.1.1"
+  },
+  "mcp": {
+    "auto_update": false,
+    "enabled": true,
+    "servers": [
+      "sequential-thinking",
+      "context7",
+      "magic",
+      "playwright",
+      "serena"
+    ]
+  },
+  "superclaude": {
+    "auto_update": false,
+    "enabled": true,
+    "profile": "default",
+    "version": "4.1.1"
+  }
+}
