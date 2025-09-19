@@ -11,10 +11,7 @@ import ApiService from '../services/ApiService';
 import ConfigService from '../services/ConfigService';
 import EventList from './EventList';
 import MetricsChart from './MetricsChart';
-import ProjectSwitcher from './ProjectSwitcher';
-import ServerSettings from './ServerSettings';
 import ApiTestButton from './ApiTestButton';
-import { WebSocketTest } from './WebSocketTest';
 import { useHookEvents } from '../hooks/useHookEvents';
 import { useCommunication } from '../hooks/useCommunication';
 import { CommunicationSettings } from './CommunicationSettings';
@@ -57,8 +54,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showServerSettings, setShowServerSettings] = useState(false);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'websocket-test' | 'communication'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'communication'>('dashboard');
 
   // Hooks for data management
   const { events, refreshEvents } = useHookEvents({
@@ -237,93 +233,63 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
   }
 
   return (
-    <div className="min-h-screen bg-background dark:bg-dark-background">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <header className="bg-surface dark:bg-dark-surface shadow-sm border-b border-border dark:border-dark-border">
+      <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             <div className="flex items-center space-x-4">
-              <h1 className="text-2xl font-bold text-text-primary dark:text-dark-text-primary">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
                 Claude Code Hooks Monitor
               </h1>
 
               {/* Connection status indicators */}
               <div className="flex items-center space-x-2">
-                <div className={`w-2 h-2 rounded-full ${
-                  connectionStatus.database ? 'bg-success-400' : 'bg-error-400'
+                <div className={`w-2 h-2 rounded-full transition-colors duration-300 ${
+                  connectionStatus.database ? 'bg-green-500' : 'bg-red-500'
                 }`} title="Database Connection" />
-                <div className={`w-2 h-2 rounded-full ${
-                  connectionStatus.api ? 'bg-success-400' : 'bg-warning-400'
+                <div className={`w-2 h-2 rounded-full transition-colors duration-300 ${
+                  connectionStatus.api ? 'bg-green-500' : 'bg-yellow-500'
                 }`} title="API Connection" />
-                <div className={`w-2 h-2 rounded-full ${
-                  realTimeConnected ? 'bg-success-400' : 'bg-warning-400'
+                <div className={`w-2 h-2 rounded-full transition-colors duration-300 ${
+                  realTimeConnected ? 'bg-green-500' : 'bg-yellow-500'
                 }`} title="WebSocket Connection" />
               </div>
             </div>
 
             <div className="flex items-center space-x-4">
-              {/* Settings button */}
-              <button
-                onClick={() => setShowServerSettings(true)}
-                className="px-3 py-2 text-sm border border-border dark:border-dark-border text-text-primary dark:text-dark-text-primary rounded hover:bg-background-secondary dark:hover:bg-dark-background-secondary focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-background dark:focus:ring-offset-dark-background"
-                title="Server Settings"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-              </button>
-
               {/* Refresh button */}
               <button
                 onClick={handleRefresh}
-                className="px-3 py-2 text-sm bg-primary-600 text-white rounded hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-background dark:focus:ring-offset-dark-background"
+                className="px-3 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
               >
                 Refresh
               </button>
-
-              {/* Project switcher */}
-              <div className="w-64">
-                <ProjectSwitcher
-                  activeProject={activeProject}
-                  onProjectChange={handleProjectChange}
-                />
-              </div>
             </div>
           </div>
         </div>
       </header>
 
       {/* Tab Navigation */}
-      <div className="border-b border-border dark:border-dark-border bg-surface dark:bg-dark-surface">
+      <div className="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex space-x-8">
             <button
               onClick={() => setActiveTab('dashboard')}
-              className={`py-4 px-1 border-b-2 font-medium text-sm ${
+              className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
                 activeTab === 'dashboard'
-                  ? 'border-primary-600 text-primary-600'
-                  : 'border-transparent text-text-secondary dark:text-dark-text-secondary hover:text-text-primary dark:hover:text-dark-text-primary hover:border-border-subtle dark:hover:border-dark-border-subtle'
+                  ? 'border-blue-600 text-blue-600'
+                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600'
               }`}
             >
               Dashboard
             </button>
             <button
-              onClick={() => setActiveTab('websocket-test')}
-              className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                activeTab === 'websocket-test'
-                  ? 'border-primary-600 text-primary-600'
-                  : 'border-transparent text-text-secondary dark:text-dark-text-secondary hover:text-text-primary dark:hover:text-dark-text-primary hover:border-border-subtle dark:hover:border-dark-border-subtle'
-              }`}
-            >
-              WebSocket Test (useRef 패턴)
-            </button>
-            <button
               onClick={() => setActiveTab('communication')}
-              className={`py-4 px-1 border-b-2 font-medium text-sm ${
+              className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
                 activeTab === 'communication'
-                  ? 'border-primary-600 text-primary-600'
-                  : 'border-transparent text-text-secondary dark:text-dark-text-secondary hover:text-text-primary dark:hover:text-dark-text-primary hover:border-border-subtle dark:hover:border-dark-border-subtle'
+                  ? 'border-blue-600 text-blue-600'
+                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600'
               }`}
             >
               통신 설정 ({communicationType === 'websocket' ? 'WebSocket' : 'Polling'})
@@ -342,42 +308,40 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
         )}
 
         {/* Tab Content */}
-        {activeTab === 'websocket-test' ? (
-          <WebSocketTest />
-        ) : activeTab === 'communication' ? (
+        {activeTab === 'communication' ? (
           <CommunicationSettings projectId={activeProject?.id} />
         ) : activeProject ? (
           <>
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 mb-8">
-              <div className="bg-surface dark:bg-dark-surface p-6 rounded-lg shadow border border-border dark:border-dark-border">
-                <div className="text-2xl font-bold text-primary-600">{dashboardStats.totalEvents}</div>
-                <div className="text-sm text-text-tertiary dark:text-dark-text-tertiary">Total Events</div>
+              <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700 transition-all duration-200">
+                <div className="text-2xl font-bold text-blue-600 transition-colors">{dashboardStats.totalEvents}</div>
+                <div className="text-sm text-gray-500 dark:text-gray-400">Total Events</div>
               </div>
 
-              <div className="bg-surface dark:bg-dark-surface p-6 rounded-lg shadow border border-border dark:border-dark-border">
-                <div className="text-2xl font-bold text-success-600">{dashboardStats.totalSessions}</div>
-                <div className="text-sm text-text-tertiary dark:text-dark-text-tertiary">Sessions</div>
+              <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700 transition-all duration-200">
+                <div className="text-2xl font-bold text-green-600 transition-colors">{dashboardStats.totalSessions}</div>
+                <div className="text-sm text-gray-500 dark:text-gray-400">Sessions</div>
               </div>
 
-              <div className="bg-surface dark:bg-dark-surface p-6 rounded-lg shadow border border-border dark:border-dark-border">
-                <div className="text-2xl font-bold text-purple-600">{dashboardStats.activeSessionsCount}</div>
-                <div className="text-sm text-text-tertiary dark:text-dark-text-tertiary">Active Sessions</div>
+              <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700 transition-all duration-200">
+                <div className="text-2xl font-bold text-purple-600 transition-colors">{dashboardStats.activeSessionsCount}</div>
+                <div className="text-sm text-gray-500 dark:text-gray-400">Active Sessions</div>
               </div>
 
-              <div className="bg-surface dark:bg-dark-surface p-6 rounded-lg shadow border border-border dark:border-dark-border">
-                <div className="text-2xl font-bold text-warning-600">{dashboardStats.todayEventsCount}</div>
-                <div className="text-sm text-text-tertiary dark:text-dark-text-tertiary">Today's Events</div>
+              <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700 transition-all duration-200">
+                <div className="text-2xl font-bold text-orange-600 transition-colors">{dashboardStats.todayEventsCount}</div>
+                <div className="text-sm text-gray-500 dark:text-gray-400">Today's Events</div>
               </div>
 
-              <div className="bg-surface dark:bg-dark-surface p-6 rounded-lg shadow border border-border dark:border-dark-border">
-                <div className="text-2xl font-bold text-primary-700">{dashboardStats.avgResponseTime}ms</div>
-                <div className="text-sm text-text-tertiary dark:text-dark-text-tertiary">Avg Response</div>
+              <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700 transition-all duration-200">
+                <div className="text-2xl font-bold text-indigo-600 transition-colors">{dashboardStats.avgResponseTime}ms</div>
+                <div className="text-sm text-gray-500 dark:text-gray-400">Avg Response</div>
               </div>
 
-              <div className="bg-surface dark:bg-dark-surface p-6 rounded-lg shadow border border-border dark:border-dark-border">
-                <div className="text-2xl font-bold text-error-600">{dashboardStats.errorRate}%</div>
-                <div className="text-sm text-text-tertiary dark:text-dark-text-tertiary">Error Rate</div>
+              <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700 transition-all duration-200">
+                <div className="text-2xl font-bold text-red-600 transition-colors">{dashboardStats.errorRate}%</div>
+                <div className="text-sm text-gray-500 dark:text-gray-400">Error Rate</div>
               </div>
             </div>
 
@@ -408,35 +372,35 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
 
                 {/* Selected Event Details */}
                 {selectedEvent && (
-                  <div className="bg-surface dark:bg-dark-surface rounded-lg shadow p-4 border border-border dark:border-dark-border">
-                    <h3 className="text-lg font-medium text-text-primary dark:text-dark-text-primary mb-3">Event Details</h3>
+                  <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700 transition-all duration-200">
+                    <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-3">Event Details</h3>
                     <div className="space-y-2 text-sm">
                       <div>
-                        <span className="font-medium text-text-secondary dark:text-dark-text-secondary">Hook:</span>
-                        <span className="ml-2 text-text-primary dark:text-dark-text-primary">{selectedEvent.hookName}</span>
+                        <span className="font-medium text-gray-600 dark:text-gray-400">Hook:</span>
+                        <span className="ml-2 text-gray-900 dark:text-white">{selectedEvent.hookName}</span>
                       </div>
                       <div>
-                        <span className="font-medium text-text-secondary dark:text-dark-text-secondary">Type:</span>
-                        <span className="ml-2 text-text-primary dark:text-dark-text-primary">{selectedEvent.type}</span>
+                        <span className="font-medium text-gray-600 dark:text-gray-400">Type:</span>
+                        <span className="ml-2 text-gray-900 dark:text-white">{selectedEvent.type}</span>
                       </div>
                       {selectedEvent.duration && (
                         <div>
-                          <span className="font-medium text-text-secondary dark:text-dark-text-secondary">Duration:</span>
-                          <span className="ml-2 text-text-primary dark:text-dark-text-primary">{selectedEvent.duration}ms</span>
+                          <span className="font-medium text-gray-600 dark:text-gray-400">Duration:</span>
+                          <span className="ml-2 text-gray-900 dark:text-white">{selectedEvent.duration}ms</span>
                         </div>
                       )}
                       {selectedEvent.success !== undefined && (
                         <div>
-                          <span className="font-medium text-text-secondary dark:text-dark-text-secondary">Success:</span>
-                          <span className={`ml-2 ${selectedEvent.success ? 'text-success-600' : 'text-error-600'}`}>
+                          <span className="font-medium text-gray-600 dark:text-gray-400">Success:</span>
+                          <span className={`ml-2 ${selectedEvent.success ? 'text-green-600' : 'text-red-600'}`}>
                             {selectedEvent.success ? 'Yes' : 'No'}
                           </span>
                         </div>
                       )}
                       {selectedEvent.payload && Object.keys(selectedEvent.payload).length > 0 && (
                         <div>
-                          <span className="font-medium text-text-secondary dark:text-dark-text-secondary">Payload:</span>
-                          <pre className="mt-1 p-2 bg-background-secondary dark:bg-dark-background-secondary rounded text-xs overflow-auto max-h-32 border border-border-subtle dark:border-dark-border-subtle">
+                          <span className="font-medium text-gray-600 dark:text-gray-400">Payload:</span>
+                          <pre className="mt-1 p-2 bg-gray-100 dark:bg-gray-700 rounded text-xs overflow-auto max-h-32 border border-gray-200 dark:border-gray-600">
                             {JSON.stringify(selectedEvent.payload, null, 2)}
                           </pre>
                         </div>
@@ -446,18 +410,18 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
                 )}
 
                 {/* Real-time Status */}
-                <div className="bg-surface dark:bg-dark-surface rounded-lg shadow p-4 border border-border dark:border-dark-border">
-                  <h3 className="text-lg font-medium text-text-primary dark:text-dark-text-primary mb-3">Real-time Status</h3>
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700 transition-all duration-200">
+                  <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-3">Real-time Status</h3>
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-text-secondary dark:text-dark-text-secondary">Connection:</span>
-                      <span className={realTimeConnected ? 'text-success-600' : 'text-error-600'}>
+                      <span className="text-gray-600 dark:text-gray-400">Connection:</span>
+                      <span className={`transition-colors ${realTimeConnected ? 'text-green-600' : 'text-red-600'}`}>
                         {realTimeConnected ? 'Connected' : 'Disconnected'}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-text-secondary dark:text-dark-text-secondary">Live Events:</span>
-                      <span className="text-text-primary dark:text-dark-text-primary">{liveEventCount}</span>
+                      <span className="text-gray-600 dark:text-gray-400">Live Events:</span>
+                      <span className="text-gray-900 dark:text-white transition-colors">{liveEventCount}</span>
                     </div>
                   </div>
                 </div>
@@ -468,35 +432,18 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
           /* No active project */
           <div className="text-center py-16">
             <div className="max-w-md mx-auto">
-              <svg className="mx-auto h-12 w-12 text-text-muted dark:text-dark-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
               </svg>
-              <h3 className="mt-2 text-sm font-medium text-text-primary dark:text-dark-text-primary">No active project</h3>
-              <p className="mt-1 text-sm text-text-tertiary dark:text-dark-text-tertiary">
-                Get started by creating a new project or selecting an existing one.
+              <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No active project</h3>
+              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                Claude Code Hooks 모니터링 대시보드
               </p>
-              <div className="mt-6">
-                <ProjectSwitcher
-                  activeProject={activeProject}
-                  onProjectChange={handleProjectChange}
-                  className="max-w-xs mx-auto"
-                />
-              </div>
             </div>
           </div>
         )}
       </main>
 
-      {/* Server Settings Modal */}
-      <ServerSettings
-        isOpen={showServerSettings}
-        onClose={() => setShowServerSettings(false)}
-        onServerRestart={() => {
-          // Refresh dashboard after server restart
-          handleRefresh();
-          updateDashboardStats();
-        }}
-      />
     </div>
   );
 };
