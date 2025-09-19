@@ -15,6 +15,8 @@ import ApiTestButton from './ApiTestButton';
 import { useHookEvents } from '../hooks/useHookEvents';
 import { useCommunication } from '../hooks/useCommunication';
 import { CommunicationSettings } from './CommunicationSettings';
+import { ApiGuide } from './ApiGuide';
+import { ApiTestButtons } from './ApiTestButtons';
 
 interface DashboardProps {
   initialProject?: ProjectContext;
@@ -54,7 +56,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'communication'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'communication' | 'api-guide'>('dashboard');
 
   // Hooks for data management
   const { events, refreshEvents } = useHookEvents({
@@ -294,6 +296,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
             >
               통신 설정 ({communicationType === 'websocket' ? 'WebSocket' : 'Polling'})
             </button>
+            <button
+              onClick={() => setActiveTab('api-guide')}
+              className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+                activeTab === 'api-guide'
+                  ? 'border-blue-600 text-blue-600'
+                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600'
+              }`}
+            >
+              API 가이드
+            </button>
           </nav>
         </div>
       </div>
@@ -310,6 +322,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
         {/* Tab Content */}
         {activeTab === 'communication' ? (
           <CommunicationSettings projectId={activeProject?.id} />
+        ) : activeTab === 'api-guide' ? (
+          <ApiGuide />
         ) : activeProject ? (
           <>
             {/* Stats Overview */}
@@ -360,8 +374,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
 
               {/* Right column - Charts and Details */}
               <div className="space-y-8">
-                {/* API Test Button */}
-                <ApiTestButton projectId={activeProject?.id} />
+                {/* API Test Buttons */}
+                <ApiTestButtons projectId={activeProject?.id} />
 
                 {/* Metrics Chart */}
                 <MetricsChart
