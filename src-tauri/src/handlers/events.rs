@@ -75,6 +75,8 @@ async fn create_event(request: HookEventRequest) -> Result<warp::reply::WithStat
 
     println!("Event stored: {:?} - {}", response.event_type, response.hook_name);
 
+    // Note: Real-time updates are handled via REST API polling
+
     Ok(warp::reply::with_status(
         warp::reply::json(&response),
         warp::http::StatusCode::CREATED,
@@ -196,6 +198,8 @@ async fn create_batch_events(request: BatchEventRequest) -> Result<warp::reply::
                         storage.remove(0);
                     }
                 }
+
+                // Note: Real-time updates are handled via REST API polling
 
                 created_events.push(event_response);
             }

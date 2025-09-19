@@ -14,6 +14,7 @@ import MetricsChart from './MetricsChart';
 import ProjectSwitcher from './ProjectSwitcher';
 import ServerSettings from './ServerSettings';
 import ApiTestButton from './ApiTestButton';
+import { WebSocketTest } from './WebSocketTest';
 import { useHookEvents } from '../hooks/useHookEvents';
 import { useRealTimeEvents } from '../hooks/useRealTimeEvents';
 
@@ -56,6 +57,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showServerSettings, setShowServerSettings] = useState(false);
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'websocket-test'>('dashboard');
 
   // Hooks for data management
   const { events, refreshEvents } = useHookEvents({
@@ -289,6 +291,34 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
         </div>
       </header>
 
+      {/* Tab Navigation */}
+      <div className="border-b border-border dark:border-dark-border bg-surface dark:bg-dark-surface">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <nav className="flex space-x-8">
+            <button
+              onClick={() => setActiveTab('dashboard')}
+              className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                activeTab === 'dashboard'
+                  ? 'border-primary-600 text-primary-600'
+                  : 'border-transparent text-text-secondary dark:text-dark-text-secondary hover:text-text-primary dark:hover:text-dark-text-primary hover:border-border-subtle dark:hover:border-dark-border-subtle'
+              }`}
+            >
+              Dashboard
+            </button>
+            <button
+              onClick={() => setActiveTab('websocket-test')}
+              className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                activeTab === 'websocket-test'
+                  ? 'border-primary-600 text-primary-600'
+                  : 'border-transparent text-text-secondary dark:text-dark-text-secondary hover:text-text-primary dark:hover:text-dark-text-primary hover:border-border-subtle dark:hover:border-dark-border-subtle'
+              }`}
+            >
+              WebSocket Test (useRef 패턴)
+            </button>
+          </nav>
+        </div>
+      </div>
+
       {/* Main content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {error && (
@@ -298,7 +328,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
           </div>
         )}
 
-        {activeProject ? (
+        {/* Tab Content */}
+        {activeTab === 'websocket-test' ? (
+          <WebSocketTest />
+        ) : activeProject ? (
           <>
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 mb-8">
@@ -338,11 +371,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
               {/* Left column - Event List */}
               <div className="lg:col-span-2">
                 <EventList
-                  showRealTime={false}
+                  showRealTime={true}
                   maxHeight="600px"
                   onEventClick={handleEventClick}
                   autoRefresh={true}
-                  refreshInterval={2000}
+                  refreshInterval={5000}
                 />
               </div>
 

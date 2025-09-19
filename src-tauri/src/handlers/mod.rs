@@ -10,6 +10,7 @@
 
 pub mod events;
 pub mod sessions;
+pub mod websocket;
 
 use warp::{Filter, Reply, Rejection};
 
@@ -17,6 +18,7 @@ use warp::{Filter, Reply, Rejection};
 pub fn api_routes() -> impl Filter<Extract = impl Reply, Error = Rejection> + Clone {
     events::events_routes()
         .or(sessions::sessions_routes())
+        .or(websocket::websocket_routes())
         .with(warp::cors().allow_any_origin())
         .with(warp::log("api"))
 }
