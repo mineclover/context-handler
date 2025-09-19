@@ -1,10 +1,9 @@
 /**
- * CommunicationSettings - 통신 방식 설정 및 관리 컴포넌트
+ * CommunicationSettings - 단순화된 통신 설정 컴포넌트
  */
 
-import React, { useState } from 'react';
-import { useCommunication, useCommunicationInfo } from '../hooks/useCommunication';
-import { CommunicationType } from '../services/CommunicationService';
+import React from 'react';
+import { useCommunication, useCommunicationInfo, CommunicationType } from '../hooks/useCommunication';
 
 interface CommunicationSettingsProps {
   projectId?: string;
@@ -30,62 +29,31 @@ export const CommunicationSettings: React.FC<CommunicationSettingsProps> = ({ pr
     autoConnect: false
   });
 
-  const {
-    communicationInfo,
-    settings,
-    updateSettings,
-    resetSettings,
-    recommendedType
-  } = useCommunicationInfo();
-
-  const [isChangingType, setIsChangingType] = useState(false);
-  const [tempPollingInterval, setTempPollingInterval] = useState(settings.pollingInterval);
+  const { communicationInfo } = useCommunicationInfo();
 
   const handleSwitchType = async (newType: CommunicationType) => {
-    setIsChangingType(true);
-    try {
-      await switchCommunicationType(newType);
-    } finally {
-      setIsChangingType(false);
-    }
+    await switchCommunicationType(newType);
   };
 
-  const handleConnect = () => {
-    connect();
-  };
-
-  const handleDisconnect = () => {
-    disconnect();
-  };
+  const handleConnect = () => connect();
+  const handleDisconnect = () => disconnect();
 
   const handleSubscribe = () => {
-    if (projectId) {
-      subscribe(projectId);
-    }
+    if (projectId) subscribe(projectId);
   };
 
   const handleUnsubscribe = () => {
-    if (projectId) {
-      unsubscribe(projectId);
-    }
-  };
-
-  const handleUpdatePollingInterval = () => {
-    updateSettings({ pollingInterval: tempPollingInterval });
-  };
-
-  const handleToggleAutoConnect = () => {
-    updateSettings({ autoConnect: !settings.autoConnect });
+    if (projectId) unsubscribe(projectId);
   };
 
   return (
     <div className="max-w-4xl mx-auto p-6 bg-white text-gray-900 min-h-screen">
-      <h2 className="text-3xl font-bold mb-6 text-gray-800">통신 설정 관리</h2>
+      <h2 className="text-3xl font-bold mb-6 text-gray-800">통신 설정</h2>
 
-      {/* 현재 상태 카드 */}
+      {/* 현재 상태 */}
       <div className="mb-8 p-6 border border-gray-300 rounded-lg bg-gray-50">
-        <h3 className="text-xl font-semibold mb-4 text-gray-800">현재 연결 상태</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+        <h3 className="text-xl font-semibold mb-4 text-gray-800">연결 상태</h3>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
           <div className="p-3 bg-white rounded border">
             <div className="font-medium text-gray-700">통신 방식</div>
             <div className="text-lg font-bold text-blue-600">
@@ -128,7 +96,6 @@ export const CommunicationSettings: React.FC<CommunicationSettingsProps> = ({ pr
           {(Object.keys(communicationInfo) as CommunicationType[]).map((type) => {
             const info = communicationInfo[type];
             const isActive = communicationType === type;
-            const isRecommended = type === recommendedType;
 
             return (
               <div key={type} className={`p-4 border rounded-lg ${
@@ -136,18 +103,11 @@ export const CommunicationSettings: React.FC<CommunicationSettingsProps> = ({ pr
               }`}>
                 <div className="flex justify-between items-start mb-3">
                   <h4 className="text-lg font-medium text-gray-800">{info.name}</h4>
-                  <div className="flex gap-2">
-                    {isRecommended && (
-                      <span className="px-2 py-1 text-xs bg-green-100 text-green-800 rounded">
-                        추천
-                      </span>
-                    )}
-                    {isActive && (
-                      <span className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">
-                        현재
-                      </span>
-                    )}
-                  </div>
+                  {isActive && (
+                    <span className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">
+                      현재
+                    </span>
+                  )}
                 </div>
 
                 <p className="text-sm text-gray-600 mb-3">{info.description}</p>
@@ -176,13 +136,9 @@ export const CommunicationSettings: React.FC<CommunicationSettingsProps> = ({ pr
                   </ul>
                 </div>
 
-                <div className="text-xs text-gray-500 mb-3">
-                  <strong>추천 환경:</strong> {info.recommended}
-                </div>
-
                 <button
                   onClick={() => handleSwitchType(type)}
-                  disabled={isActive || isChangingType}
+                  disabled={isActive}
                   className={`w-full py-2 px-4 rounded font-medium ${
                     isActive
                       ? 'bg-blue-500 text-white cursor-default'
@@ -242,76 +198,9 @@ export const CommunicationSettings: React.FC<CommunicationSettingsProps> = ({ pr
         )}
       </div>
 
-      {/* 설정 옵션 */}
-      <div className="mb-8 p-6 border border-gray-300 rounded-lg bg-gray-50">
-        <h3 className="text-xl font-semibold mb-4 text-gray-800">상세 설정</h3>
-
-        <div className="space-y-4">
-          {/* 자동 연결 설정 */}
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="font-medium text-gray-700">자동 연결</div>
-              <div className="text-sm text-gray-600">페이지 로드 시 자동으로 연결</div>
-            </div>
-            <button
-              onClick={handleToggleAutoConnect}
-              className={`px-4 py-2 rounded font-medium ${
-                settings.autoConnect
-                  ? 'bg-green-500 text-white'
-                  : 'bg-gray-200 text-gray-700'
-              }`}
-            >
-              {settings.autoConnect ? '켜짐' : '꺼짐'}
-            </button>
-          </div>
-
-          {/* 폴링 간격 설정 */}
-          {communicationType === 'polling' && (
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="font-medium text-gray-700">폴링 간격</div>
-                <div className="text-sm text-gray-600">API 호출 주기 (밀리초)</div>
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  type="number"
-                  value={tempPollingInterval}
-                  onChange={(e) => setTempPollingInterval(Number(e.target.value))}
-                  className="w-20 p-1 border border-gray-300 rounded text-center"
-                  min="500"
-                  max="10000"
-                  step="100"
-                />
-                <span className="text-sm text-gray-600">ms</span>
-                <button
-                  onClick={handleUpdatePollingInterval}
-                  className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
-                >
-                  적용
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* 설정 초기화 */}
-          <div className="flex items-center justify-between pt-4 border-t border-gray-200">
-            <div>
-              <div className="font-medium text-gray-700">설정 초기화</div>
-              <div className="text-sm text-gray-600">모든 설정을 기본값으로 되돌리기</div>
-            </div>
-            <button
-              onClick={resetSettings}
-              className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600"
-            >
-              초기화
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 실시간 이벤트 미리보기 */}
+      {/* 최근 이벤트 */}
       <div className="p-6 border border-gray-300 rounded-lg bg-gray-50">
-        <h3 className="text-xl font-semibold mb-4 text-gray-800">실시간 이벤트 미리보기</h3>
+        <h3 className="text-xl font-semibold mb-4 text-gray-800">최근 이벤트</h3>
 
         {liveEvents.length === 0 ? (
           <div className="text-center py-8 text-gray-500">
