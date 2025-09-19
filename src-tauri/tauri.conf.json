@@ -12,13 +12,23 @@
   "app": {
     "windows": [
       {
-        "title": "context-handler",
-        "width": 800,
-        "height": 600
+        "title": "Claude Code Hooks - Development Logger",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 600,
+        "resizable": true,
+        "maximizable": true,
+        "minimizable": true,
+        "closable": true,
+        "center": true,
+        "decorations": true,
+        "alwaysOnTop": false,
+        "fullscreen": false
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; img-src 'self' data: blob:; connect-src 'self' http://localhost:* ws://localhost:*;"
     }
   },
   "bundle": {

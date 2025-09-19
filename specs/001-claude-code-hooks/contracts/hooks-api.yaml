@@ -1,0 +1,649 @@
+openapi: 3.0.3
+info:
+  title: Claude Code Hooks Logging API
+  version: 1.0.0
+  description: REST API for Claude Code hooks development logging and metrics collection
+
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+
+paths:
+  /api/events:
+    post:
+      summary: Record hook execution event
+      operationId: createHookEvent
+      tags:
+        - Events
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HookEventRequest'
+      responses:
+        '201':
+          description: Event recorded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HookEventResponse'
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      summary: Retrieve hook events
+      operationId: getHookEvents
+      tags:
+        - Events
+      parameters:
+        - name: projectId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+          description: Filter events by project ID
+        - name: sessionId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+          description: Filter events by session ID
+        - name: hookName
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter events by hook name
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: Filter events after timestamp
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          description: Filter events before timestamp
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+          description: Maximum number of events to return
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          description: Number of events to skip
+      responses:
+        '200':
+          description: Events retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HookEventsResponse'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/events/batch:
+    post:
+      summary: Record multiple hook events
+      operationId: createHookEventsBatch
+      tags:
+        - Events
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                events:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/HookEventRequest'
+                  minItems: 1
+                  maxItems: 100
+              required:
+                - events
+      responses:
+        '201':
+          description: Batch events recorded successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  created:
+                    type: integer
+                    description: Number of events successfully created
+                  failed:
+                    type: integer
+                    description: Number of events that failed
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        index:
+                          type: integer
+                        error:
+                          type: string
+
+  /api/sessions:
+    post:
+      summary: Create new hook development session
+      operationId: createHookSession
+      tags:
+        - Sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HookSessionRequest'
+      responses:
+        '201':
+          description: Session created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HookSessionResponse'
+
+    get:
+      summary: Get hook development sessions
+      operationId: getHookSessions
+      tags:
+        - Sessions
+      parameters:
+        - name: projectId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [active, completed, abandoned]
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Sessions retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HookSessionsResponse'
+
+  /api/sessions/{sessionId}:
+    put:
+      summary: Update hook development session
+      operationId: updateHookSession
+      tags:
+        - Sessions
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HookSessionUpdateRequest'
+      responses:
+        '200':
+          description: Session updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HookSessionResponse'
+        '404':
+          description: Session not found
+
+  /api/projects:
+    post:
+      summary: Create new project context
+      operationId: createProjectContext
+      tags:
+        - Projects
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectContextRequest'
+      responses:
+        '201':
+          description: Project created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectContextResponse'
+
+    get:
+      summary: Get project contexts
+      operationId: getProjectContexts
+      tags:
+        - Projects
+      parameters:
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Projects retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectContextsResponse'
+
+  /api/projects/{projectId}/metrics:
+    get:
+      summary: Get performance metrics for project
+      operationId: getProjectMetrics
+      tags:
+        - Metrics
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: hookName
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: timeWindow
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [hour, day, week, month]
+            default: day
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Metrics retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerformanceMetricsResponse'
+
+  /api/ws/events:
+    get:
+      summary: WebSocket endpoint for real-time event streaming
+      description: |
+        WebSocket connection for real-time hook event streaming.
+        Send filter criteria as JSON message to receive filtered events.
+      tags:
+        - WebSocket
+      responses:
+        '101':
+          description: WebSocket connection established
+
+components:
+  schemas:
+    HookEventRequest:
+      type: object
+      required:
+        - type
+        - hookName
+        - projectId
+        - sessionId
+        - payload
+      properties:
+        type:
+          type: string
+          enum: [start, complete, error, config]
+        hookName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        projectId:
+          type: string
+          format: uuid
+        sessionId:
+          type: string
+          format: uuid
+        duration:
+          type: integer
+          minimum: 0
+          description: Duration in milliseconds (for complete events)
+        success:
+          type: boolean
+          description: Success status (for complete events)
+        payload:
+          type: object
+          additionalProperties: true
+        metadata:
+          $ref: '#/components/schemas/HookEventMetadata'
+
+    HookEventMetadata:
+      type: object
+      properties:
+        version:
+          type: string
+        environment:
+          type: string
+        userId:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+
+    HookEventResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        timestamp:
+          type: integer
+          format: int64
+        type:
+          type: string
+          enum: [start, complete, error, config]
+        hookName:
+          type: string
+        projectId:
+          type: string
+          format: uuid
+        sessionId:
+          type: string
+          format: uuid
+        duration:
+          type: integer
+        success:
+          type: boolean
+        payload:
+          type: object
+        metadata:
+          $ref: '#/components/schemas/HookEventMetadata'
+
+    HookEventsResponse:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/HookEventResponse'
+        totalCount:
+          type: integer
+        hasMore:
+          type: boolean
+
+    HookSessionRequest:
+      type: object
+      required:
+        - projectId
+      properties:
+        projectId:
+          type: string
+          format: uuid
+        metadata:
+          $ref: '#/components/schemas/SessionMetadata'
+
+    SessionMetadata:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        gitBranch:
+          type: string
+        gitCommit:
+          type: string
+
+    HookSessionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
+        startTime:
+          type: integer
+          format: int64
+        endTime:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum: [active, completed, abandoned]
+        eventCount:
+          type: integer
+        errorCount:
+          type: integer
+        metadata:
+          $ref: '#/components/schemas/SessionMetadata'
+
+    HookSessionUpdateRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [completed, abandoned]
+        endTime:
+          type: integer
+          format: int64
+        metadata:
+          $ref: '#/components/schemas/SessionMetadata'
+
+    HookSessionsResponse:
+      type: object
+      properties:
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/HookSessionResponse'
+        totalCount:
+          type: integer
+
+    ProjectContextRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+        settings:
+          $ref: '#/components/schemas/ProjectSettings'
+
+    ProjectSettings:
+      type: object
+      properties:
+        logRetentionDays:
+          type: integer
+          minimum: 0
+          default: 30
+        enableRealTimeSync:
+          type: boolean
+          default: true
+        enableMetricsCollection:
+          type: boolean
+          default: true
+        hookPatterns:
+          type: array
+          items:
+            type: string
+        logLevels:
+          type: array
+          items:
+            type: string
+            enum: [debug, info, warn, error, critical]
+
+    ProjectContextResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        createdAt:
+          type: integer
+          format: int64
+        lastActiveAt:
+          type: integer
+          format: int64
+        isActive:
+          type: boolean
+        settings:
+          $ref: '#/components/schemas/ProjectSettings'
+        statistics:
+          $ref: '#/components/schemas/ProjectStatistics'
+
+    ProjectStatistics:
+      type: object
+      properties:
+        totalEvents:
+          type: integer
+        totalSessions:
+          type: integer
+        uniqueHooks:
+          type: integer
+        avgSessionDuration:
+          type: integer
+        lastEventTime:
+          type: integer
+          format: int64
+
+    ProjectContextsResponse:
+      type: object
+      properties:
+        projects:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectContextResponse'
+
+    PerformanceMetricsResponse:
+      type: object
+      properties:
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/PerformanceMetric'
+
+    PerformanceMetric:
+      type: object
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+          format: uuid
+        hookName:
+          type: string
+        timeWindow:
+          type: string
+          enum: [hour, day, week, month]
+        periodStart:
+          type: integer
+          format: int64
+        periodEnd:
+          type: integer
+          format: int64
+        statistics:
+          $ref: '#/components/schemas/PerformanceStats'
+
+    PerformanceStats:
+      type: object
+      properties:
+        totalExecutions:
+          type: integer
+        successCount:
+          type: integer
+        errorCount:
+          type: integer
+        avgDuration:
+          type: number
+        minDuration:
+          type: number
+        maxDuration:
+          type: number
+        p50Duration:
+          type: number
+        p95Duration:
+          type: number
+        p99Duration:
+          type: number
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: integer
+          format: int64

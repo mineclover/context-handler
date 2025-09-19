@@ -1,0 +1,90 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+/* Custom application styles with design system tokens */
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+
+  /* Use semantic color tokens */
+  color-scheme: light;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+
+  /* Design system tokens as CSS custom properties */
+  --color-primary: theme('colors.primary.600');
+  --color-primary-hover: theme('colors.primary.700');
+
+  /* Light mode defaults */
+  --color-background: theme('colors.background.DEFAULT');
+  --color-background-secondary: theme('colors.background.secondary');
+  --color-background-tertiary: theme('colors.background.tertiary');
+
+  --color-surface: theme('colors.surface.DEFAULT');
+  --color-surface-elevated: theme('colors.surface.elevated');
+
+  --color-text-primary: theme('colors.text.primary');
+  --color-text-secondary: theme('colors.text.secondary');
+  --color-text-tertiary: theme('colors.text.tertiary');
+
+  --color-border: theme('colors.border.DEFAULT');
+  --color-border-strong: theme('colors.border.strong');
+}
+
+/* Dark mode token overrides */
+.dark {
+  color-scheme: dark;
+
+  --color-background: theme('colors.dark.background.DEFAULT');
+  --color-background-secondary: theme('colors.dark.background.secondary');
+  --color-background-tertiary: theme('colors.dark.background.tertiary');
+
+  --color-surface: theme('colors.dark.surface.DEFAULT');
+  --color-surface-elevated: theme('colors.dark.surface.elevated');
+
+  --color-text-primary: theme('colors.dark.text.primary');
+  --color-text-secondary: theme('colors.dark.text.secondary');
+  --color-text-tertiary: theme('colors.dark.text.tertiary');
+
+  --color-border: theme('colors.dark.border.DEFAULT');
+  --color-border-strong: theme('colors.dark.border.strong');
+}
+
+/* Apply semantic tokens to root elements */
+html {
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+}
+
+/* Application-specific styles */
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: 0.75s;
+}
+
+.logo.tauri:hover {
+  filter: drop-shadow(0 0 2em #24c8db);
+}
+
+.logo.vite:hover {
+  filter: drop-shadow(0 0 2em #747bff);
+}
+
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #61dafb);
+}
