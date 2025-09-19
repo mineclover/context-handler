@@ -16,7 +16,8 @@ import ServerSettings from './ServerSettings';
 import ApiTestButton from './ApiTestButton';
 import { WebSocketTest } from './WebSocketTest';
 import { useHookEvents } from '../hooks/useHookEvents';
-import { useRealTimeEvents } from '../hooks/useRealTimeEvents';
+import { useCommunication } from '../hooks/useCommunication';
+import { CommunicationSettings } from './CommunicationSettings';
 
 interface DashboardProps {
   initialProject?: ProjectContext;
@@ -57,7 +58,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showServerSettings, setShowServerSettings] = useState(false);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'websocket-test'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'websocket-test' | 'communication'>('dashboard');
 
   // Hooks for data management
   const { events, refreshEvents } = useHookEvents({
@@ -68,10 +69,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
   const {
     connected: realTimeConnected,
     liveEvents,
-    eventCount: liveEventCount
-  } = useRealTimeEvents({
+    eventCount: liveEventCount,
+    communicationType
+  } = useCommunication({
     projectId: activeProject?.id,
-    autoConnect: true
+    autoConnect: true,
+    persistEvents: true
   });
 
   // Initialize services on mount
@@ -315,6 +318,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
             >
               WebSocket Test (useRef 패턴)
             </button>
+            <button
+              onClick={() => setActiveTab('communication')}
+              className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                activeTab === 'communication'
+                  ? 'border-primary-600 text-primary-600'
+                  : 'border-transparent text-text-secondary dark:text-dark-text-secondary hover:text-text-primary dark:hover:text-dark-text-primary hover:border-border-subtle dark:hover:border-dark-border-subtle'
+              }`}
+            >
+              통신 설정 ({communicationType === 'websocket' ? 'WebSocket' : 'Polling'})
+            </button>
           </nav>
         </div>
       </div>
@@ -331,6 +344,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
         {/* Tab Content */}
         {activeTab === 'websocket-test' ? (
           <WebSocketTest />
+        ) : activeTab === 'communication' ? (
+          <CommunicationSettings projectId={activeProject?.id} />
         ) : activeProject ? (
           <>
             {/* Stats Overview */}
