@@ -3,7 +3,7 @@
  * Handles server settings, port configuration, and other app settings
  */
 
-import { Store } from '@tauri-apps/plugin-store';
+// Store will be imported dynamically when needed
 
 export interface ServerConfig {
   port: number;
@@ -40,7 +40,7 @@ const DEFAULT_CONFIG: AppConfig = {
 };
 
 export class ConfigService {
-  private static store: Store | null = null;
+  private static store: any | null = null;
   private static config: AppConfig = { ...DEFAULT_CONFIG };
 
   /**
@@ -49,9 +49,16 @@ export class ConfigService {
   static async initialize(): Promise<void> {
     try {
       // Check if we're in a Tauri environment
-      if (typeof window !== 'undefined' && window.__TAURI__) {
-        this.store = new Store('.claude-hooks-config.dat');
-        await this.loadConfig();
+      if (typeof window !== 'undefined' && (window as any).__TAURI__) {
+        try {
+          const { Store } = await import('@tauri-apps/plugin-store');
+          this.store = await Store.load('.claude-hooks-config.dat');
+          await this.loadConfig();
+        } catch (storeError) {
+          console.warn('ConfigService: Tauri Store failed, falling back to localStorage', storeError);
+          this.store = null;
+          await this.loadConfigFromLocalStorage();
+        }
       } else {
         // Browser environment - use localStorage fallback
         console.log('ConfigService: Running in browser mode, using localStorage');
@@ -73,7 +80,7 @@ export class ConfigService {
     if (!this.store) return;
 
     try {
-      const storedConfig = await this.store.get<Partial<AppConfig>>('config');
+      const storedConfig = await this.store.get('config') as Partial<AppConfig>;
       if (storedConfig) {
         this.config = { ...DEFAULT_CONFIG, ...storedConfig };
       }

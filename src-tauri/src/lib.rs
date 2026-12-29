@@ -91,23 +91,19 @@ pub fn run() {
             // Auto-start API server for development
             println!("Tauri setup completed - Starting API server automatically for development");
 
-            let app_state = app.state::<AppState>();
             let port = 3030u16;
             let host = [127, 0, 0, 1];
 
             println!("Starting API server on http://127.0.0.1:{}", port);
             let api = handlers::create_api_server();
 
-            // Spawn the server in a new thread to avoid blocking setup
-            let handle = std::thread::spawn(move || {
-                let rt = tokio::runtime::Runtime::new().unwrap();
-                rt.block_on(async {
-                    println!("API server binding to 127.0.0.1:{}", port);
-                    warp::serve(api)
-                        .run((host, port))
-                        .await;
-                    println!("API server stopped");
-                });
+            // Use Tauri's async runtime to spawn the server
+            tauri::async_runtime::spawn(async move {
+                println!("API server binding to 127.0.0.1:{}", port);
+                warp::serve(api)
+                    .run((host, port))
+                    .await;
+                println!("API server stopped");
             });
 
             println!("API server thread started successfully");

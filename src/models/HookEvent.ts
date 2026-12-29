@@ -18,7 +18,7 @@ export interface HookEvent {
   timestamp?: number;
 
   // Event classification
-  type: 'start' | 'complete' | 'error' | 'config';
+  type: string;
   hookName: string;
 
   // Context information
@@ -35,7 +35,7 @@ export interface HookEvent {
 }
 
 export interface HookEventRequest {
-  type: 'start' | 'complete' | 'error' | 'config';
+  type: string;
   hookName: string;
   projectId: string;
   sessionId: string;

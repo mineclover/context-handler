@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useRealTimeEventsWebSocket } from '../hooks/useRealTimeEventsWebSocket';
 
 export function WebSocketTest() {
@@ -147,10 +147,10 @@ export function WebSocketTest() {
       <div className="mb-4 p-3 border border-gray-300 rounded bg-gray-50">
         <h3 className="font-semibold mb-2 text-gray-800">최근 이벤트 (최대 5개)</h3>
         <div className="space-y-2 text-xs">
-          {liveEvents.slice(0, 5).map((event, index) => (
+          {liveEvents.slice(0, 5).map((event) => (
             <div key={event.id} className="p-2 bg-white border border-gray-200 rounded shadow-sm">
               <div className="font-mono text-gray-800">
-                {event.hookName} - {event.type} - {new Date(event.timestamp).toLocaleTimeString()}
+                {event.hookName} - {event.type} - {new Date(event.timestamp || 0).toLocaleTimeString()}
               </div>
               <div className="text-gray-600">
                 Success: {event.success ? '✅' : '❌'} | Duration: {event.duration}ms

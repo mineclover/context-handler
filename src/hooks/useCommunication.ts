@@ -37,7 +37,6 @@ export interface CommunicationReturn {
 }
 
 interface UseCommunicationOptions {
-  projectId?: string;
   filters?: EventFilter;
   autoConnect?: boolean;
   persistEvents?: boolean;
@@ -69,7 +68,6 @@ export function useCommunication(options: UseCommunicationOptions = {}): Communi
 
   // WebSocket Hook
   const webSocketHook = useRealTimeEventsWebSocket({
-    projectId: options.projectId,
     wsUrl: options.wsUrl || 'ws://localhost:3030/api/ws/events',
     autoConnect: communicationType === 'websocket' && (options.autoConnect ?? true),
     persistEvents: options.persistEvents
@@ -77,7 +75,6 @@ export function useCommunication(options: UseCommunicationOptions = {}): Communi
 
   // Polling Hook
   const pollingHook = useRealTimeEvents({
-    projectId: options.projectId,
     filters: options.filters,
     autoConnect: communicationType === 'polling' && (options.autoConnect ?? true),
     persistEvents: options.persistEvents,

@@ -140,7 +140,7 @@ export function useHookEvents(options: UseHookEventsOptions = {}): UseHookEvents
 
       // Save via API
       await ApiService.createHookEvent({
-        type: event.type,
+        type: event.type as 'start' | 'complete' | 'error' | 'config',
         hookName: event.hookName,
         projectId: event.projectId || '',
         sessionId: event.sessionId || '',

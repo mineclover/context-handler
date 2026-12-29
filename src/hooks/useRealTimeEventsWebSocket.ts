@@ -18,6 +18,7 @@ export interface EventFilter {
 export interface UseRealTimeEventsOptions {
   projectId?: string;
   filters?: EventFilter;
+  autoConnect?: boolean;
   persistEvents?: boolean;
   wsUrl?: string;
 }
@@ -35,7 +36,7 @@ export interface UseRealTimeEventsReturn {
   sessionCount: number;
 
   // Actions - 명시적 연결/해제 (useEffect 사용하지 않음)
-  connect: () => void;
+  connect: () => Promise<void>;
   disconnect: () => void;
   subscribe: (projectId: string, filters?: EventFilter) => void;
   unsubscribe: (projectId: string) => void;
@@ -209,7 +210,7 @@ export function useRealTimeEventsWebSocket(options: UseRealTimeEventsOptions = {
   /**
    * 명시적 연결 (useEffect 사용하지 않음)
    */
-  const connect = useCallback(() => {
+  const connect = useCallback(async (): Promise<void> => {
     wsConnect();
   }, [wsConnect]);
 

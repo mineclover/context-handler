@@ -4,26 +4,19 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { ProjectContext } from '../models/ProjectContext';
 import { HookEvent } from '../models/HookEvent';
-import DatabaseService from '../services/DatabaseService';
 import ApiService from '../services/ApiService';
 import ConfigService from '../services/ConfigService';
 import EventList from './EventList';
 import MetricsChart from './MetricsChart';
-import ApiTestButton from './ApiTestButton';
-import { useHookEvents } from '../hooks/useHookEvents';
 import { useCommunication } from '../hooks/useCommunication';
 import { CommunicationSettings } from './CommunicationSettings';
 import { ApiGuide } from './ApiGuide';
 import { ApiTestButtons } from './ApiTestButtons';
 
-interface DashboardProps {
-  initialProject?: ProjectContext;
-}
+interface DashboardProps {}
 
 interface ConnectionStatus {
-  database: boolean;
   api: boolean;
   websocket: boolean;
 }
@@ -37,12 +30,10 @@ interface DashboardStats {
   errorRate: number;
 }
 
-export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
+export const Dashboard: React.FC<DashboardProps> = () => {
   // State
-  const [activeProject, setActiveProject] = useState<ProjectContext | undefined>(initialProject);
   const [selectedEvent, setSelectedEvent] = useState<HookEvent | null>(null);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>({
-    database: false,
     api: false,
     websocket: false
   });
@@ -58,11 +49,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'dashboard' | 'communication' | 'api-guide'>('dashboard');
 
-  // Hooks for data management
-  const { events, refreshEvents } = useHookEvents({
-    projectId: activeProject?.id,
-    autoRefresh: false
-  });
+  // Mock data for demo
+  const [events] = useState<HookEvent[]>([]);
+  const refreshEvents = () => {};
 
   const {
     connected: realTimeConnected,
@@ -70,7 +59,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
     eventCount: liveEventCount,
     communicationType
   } = useCommunication({
-    projectId: activeProject?.id,
     autoConnect: true,
     persistEvents: true
   });
@@ -80,19 +68,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
     initializeServices();
   }, []);
 
-  // Load active project on mount
+  // Update stats when events change
   useEffect(() => {
-    if (!activeProject) {
-      loadActiveProject();
-    }
-  }, [activeProject]);
-
-  // Update stats when project or events change
-  useEffect(() => {
-    if (activeProject?.id) {
-      updateDashboardStats();
-    }
-  }, [activeProject, events, liveEvents]);
+    updateDashboardStats();
+  }, [events, liveEvents]);
 
   const initializeServices = async () => {
     try {
@@ -109,14 +88,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
         // Don't block other services, but log the error
       }
 
-      // Initialize database
-      try {
-        await DatabaseService.initialize();
-        setConnectionStatus(prev => ({ ...prev, database: true }));
-      } catch (err) {
-        console.error('Database initialization failed:', err);
-        setError('Failed to initialize database');
-      }
+      // Database not needed for simplified version
 
       // Initialize API service
       try {
@@ -135,80 +107,40 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
     }
   };
 
-  const loadActiveProject = async () => {
-    try {
-      const project = await DatabaseService.getActiveProject();
-      if (project) {
-        setActiveProject(project);
-      } else {
-        // Check if there are any projects, set first one as active
-        const allProjects = await DatabaseService.getAllProjects();
-        if (allProjects.length > 0) {
-          const firstProject = allProjects[0];
-          if (firstProject.id) {
-            await DatabaseService.setActiveProject(firstProject.id);
-            setActiveProject(firstProject);
-          }
-        }
-      }
-    } catch (error) {
-      console.error('Failed to load active project:', error);
-    }
-  };
 
   const updateDashboardStats = async () => {
-    if (!activeProject?.id) return;
+    // Calculate stats from live events only
+    const todayStart = new Date().setHours(0, 0, 0, 0);
+    const allEvents = [...events, ...liveEvents];
+    const todayEvents = allEvents.filter(event =>
+      event.timestamp && event.timestamp >= todayStart
+    );
 
-    try {
-      const [
-        totalEvents,
-        totalSessions,
-        activeSessions
-      ] = await Promise.all([
-        DatabaseService.getProjectEventCount(activeProject.id),
-        DatabaseService.queryHookSessions({ projectId: activeProject.id }),
-        DatabaseService.getActiveSessions(activeProject.id)
-      ]);
+    // Calculate average response time and error rate
+    const completedEvents = allEvents.filter(event =>
+      event.type === 'complete' && event.duration
+    );
 
-      // Calculate today's events
-      const todayStart = new Date().setHours(0, 0, 0, 0);
-      const todayEvents = events.filter(event =>
-        event.timestamp && event.timestamp >= todayStart
-      );
+    const avgResponseTime = completedEvents.length > 0
+      ? completedEvents.reduce((sum, event) => sum + (event.duration || 0), 0) / completedEvents.length
+      : 0;
 
-      // Calculate average response time and error rate
-      const completedEvents = events.filter(event =>
-        event.type === 'complete' && event.duration
-      );
+    const errorEvents = allEvents.filter(event =>
+      event.type === 'error' || event.success === false
+    );
 
-      const avgResponseTime = completedEvents.length > 0
-        ? completedEvents.reduce((sum, event) => sum + (event.duration || 0), 0) / completedEvents.length
-        : 0;
+    const errorRate = allEvents.length > 0 ? (errorEvents.length / allEvents.length) * 100 : 0;
 
-      const errorEvents = events.filter(event =>
-        event.type === 'error' || event.success === false
-      );
-
-      const errorRate = events.length > 0 ? (errorEvents.length / events.length) * 100 : 0;
-
-      setDashboardStats({
-        totalEvents,
-        totalSessions: totalSessions.total,
-        activeSessionsCount: activeSessions.length,
-        todayEventsCount: todayEvents.length,
-        avgResponseTime: Math.round(avgResponseTime),
-        errorRate: Math.round(errorRate * 100) / 100
-      });
-
-    } catch (error) {
-      console.error('Failed to update dashboard stats:', error);
-    }
+    setDashboardStats({
+      totalEvents: allEvents.length,
+      totalSessions: 1, // Simplified
+      activeSessionsCount: realTimeConnected ? 1 : 0,
+      todayEventsCount: todayEvents.length,
+      avgResponseTime: Math.round(avgResponseTime),
+      errorRate: Math.round(errorRate * 100) / 100
+    });
   };
 
-  const handleProjectChange = (project: ProjectContext) => {
-    setActiveProject(project);
-    setSelectedEvent(null);
-  };
 
   const handleEventClick = (event: HookEvent) => {
     setSelectedEvent(event);
@@ -248,14 +180,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
               {/* Connection status indicators */}
               <div className="flex items-center space-x-2">
                 <div className={`w-2 h-2 rounded-full transition-colors duration-300 ${
-                  connectionStatus.database ? 'bg-green-500' : 'bg-red-500'
-                }`} title="Database Connection" />
-                <div className={`w-2 h-2 rounded-full transition-colors duration-300 ${
                   connectionStatus.api ? 'bg-green-500' : 'bg-yellow-500'
                 }`} title="API Connection" />
                 <div className={`w-2 h-2 rounded-full transition-colors duration-300 ${
                   realTimeConnected ? 'bg-green-500' : 'bg-yellow-500'
-                }`} title="WebSocket Connection" />
+                }`} title="실시간 연결" />
               </div>
             </div>
 
@@ -321,10 +250,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
 
         {/* Tab Content */}
         {activeTab === 'communication' ? (
-          <CommunicationSettings projectId={activeProject?.id} />
+          <CommunicationSettings />
         ) : activeTab === 'api-guide' ? (
           <ApiGuide />
-        ) : activeProject ? (
+        ) : (
           <>
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 mb-8">
@@ -375,7 +304,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
               {/* Right column - Charts and Details */}
               <div className="space-y-8">
                 {/* API Test Buttons */}
-                <ApiTestButtons projectId={activeProject?.id} />
+                <ApiTestButtons />
 
                 {/* Metrics Chart */}
                 <MetricsChart
@@ -442,19 +371,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialProject }) => {
               </div>
             </div>
           </>
-        ) : (
-          /* No active project */
-          <div className="text-center py-16">
-            <div className="max-w-md mx-auto">
-              <svg className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-              </svg>
-              <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No active project</h3>
-              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                Claude Code Hooks 모니터링 대시보드
-              </p>
-            </div>
-          </div>
         )}
       </main>
 

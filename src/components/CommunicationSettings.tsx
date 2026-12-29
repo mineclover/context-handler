@@ -5,11 +5,9 @@
 import React from 'react';
 import { useCommunication, useCommunicationInfo, CommunicationType } from '../hooks/useCommunication';
 
-interface CommunicationSettingsProps {
-  projectId?: string;
-}
+interface CommunicationSettingsProps {}
 
-export const CommunicationSettings: React.FC<CommunicationSettingsProps> = ({ projectId }) => {
+export const CommunicationSettings: React.FC<CommunicationSettingsProps> = () => {
   const {
     connected,
     connecting,
@@ -25,7 +23,6 @@ export const CommunicationSettings: React.FC<CommunicationSettingsProps> = ({ pr
     liveEvents,
     eventCount
   } = useCommunication({
-    projectId,
     autoConnect: false
   });
 
@@ -39,11 +36,11 @@ export const CommunicationSettings: React.FC<CommunicationSettingsProps> = ({ pr
   const handleDisconnect = () => disconnect();
 
   const handleSubscribe = () => {
-    if (projectId) subscribe(projectId);
+    subscribe('default-project');
   };
 
   const handleUnsubscribe = () => {
-    if (projectId) unsubscribe(projectId);
+    unsubscribe('default-project');
   };
 
   return (
@@ -171,31 +168,22 @@ export const CommunicationSettings: React.FC<CommunicationSettingsProps> = ({ pr
           >
             연결 해제
           </button>
-          {projectId && (
-            <>
-              <button
-                onClick={handleSubscribe}
-                disabled={!connected || isSubscribed(projectId)}
-                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50 transition-colors"
-              >
-                프로젝트 구독
-              </button>
-              <button
-                onClick={handleUnsubscribe}
-                disabled={!connected || !isSubscribed(projectId)}
-                className="px-4 py-2 bg-orange-500 text-white rounded hover:bg-orange-600 disabled:opacity-50 transition-colors"
-              >
-                구독 해제
-              </button>
-            </>
-          )}
+          <button
+            onClick={handleSubscribe}
+            disabled={!connected || isSubscribed('default-project')}
+            className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50 transition-colors"
+          >
+            이벤트 구독
+          </button>
+          <button
+            onClick={handleUnsubscribe}
+            disabled={!connected || !isSubscribed('default-project')}
+            className="px-4 py-2 bg-orange-500 text-white rounded hover:bg-orange-600 disabled:opacity-50 transition-colors"
+          >
+            구독 해제
+          </button>
         </div>
 
-        {projectId && (
-          <div className="text-sm text-gray-600 dark:text-gray-400">
-            현재 프로젝트: <span className="font-medium text-blue-600">{projectId}</span>
-          </div>
-        )}
       </div>
 
       {/* 최근 이벤트 */}
@@ -215,7 +203,7 @@ export const CommunicationSettings: React.FC<CommunicationSettingsProps> = ({ pr
                     {event.hookName} - {event.type}
                   </div>
                   <div className="text-xs text-gray-500 dark:text-gray-400">
-                    {new Date(event.timestamp).toLocaleTimeString()}
+                    {new Date(event.timestamp || 0).toLocaleTimeString()}
                   </div>
                 </div>
                 <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">

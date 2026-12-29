@@ -290,7 +290,7 @@ export class FilterApplicator {
   }
 
   private static matchesEventType(event: import('./HookEvent').HookEvent, filter: EventTypeFilter): boolean {
-    if (!filter.types.includes(event.type)) {
+    if (!filter.types.includes(event.type as 'start' | 'complete' | 'error' | 'config')) {
       return false;
     }
 

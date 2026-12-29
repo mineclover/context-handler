@@ -46,9 +46,17 @@ export interface HookEventMetadata {
   tags?: string[];
 }
 
-export interface HookEventResponse extends HookEventRequest {
+export interface HookEventResponse {
   id: string;
   timestamp: number;
+  type: string;
+  hookName: string;
+  projectId: string;
+  sessionId: string;
+  duration?: number;
+  success?: boolean;
+  payload: Record<string, any>;
+  metadata?: HookEventMetadata;
 }
 
 export interface HookSessionRequest {

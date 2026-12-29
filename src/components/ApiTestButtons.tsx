@@ -4,11 +4,10 @@
 
 import React, { useState } from 'react';
 
-interface ApiTestButtonsProps {
-  projectId?: string;
-}
+interface ApiTestButtonsProps {}
 
-export const ApiTestButtons: React.FC<ApiTestButtonsProps> = ({ projectId = 'test-project' }) => {
+export const ApiTestButtons: React.FC<ApiTestButtonsProps> = () => {
+  const projectId = 'default-project';
   const [loading, setLoading] = useState<string | null>(null);
   const [lastResponse, setLastResponse] = useState<string | null>(null);
 
@@ -277,10 +276,6 @@ export const ApiTestButtons: React.FC<ApiTestButtonsProps> = ({ projectId = 'tes
           </div>
         )}
 
-        {/* 현재 프로젝트 ID 표시 */}
-        <div className="mt-4 text-xs text-gray-500 dark:text-gray-400">
-          현재 프로젝트 ID: <span className="font-mono text-blue-600">{projectId}</span>
-        </div>
       </div>
     </div>
   );
